@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "bolt-expo-nativewind",
-    "slug": "bolt-expo-nativewind",
+    "name": "Patient Notes",
+    "slug": "patient-notes",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -13,7 +13,10 @@
     "web": {
       "bundler": "metro",
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Patient Notes",
+      "shortName": "Patient Notes",
+      "description": "تطبيق محلي لتنظيم وتسجيل بيانات التدخلات والضحايا."
     },
     "plugins": [
       "expo-router",
