@@ -74,3 +74,28 @@ export function formatFullAddress(intervention: Intervention): string {
   if (intervention.doorNumber) parts.push(`رقم الباب ${intervention.doorNumber}`);
   return parts.join('، ');
 }
+
+export function formatDuration(exitTime: string | null, entryTime: string | null): string | null {
+  if (!exitTime || !entryTime) return null;
+  const [eh, em] = exitTime.split(':').map(Number);
+  const [nh, nm] = entryTime.split(':').map(Number);
+  if ([eh, em, nh, nm].some(n => Number.isNaN(n))) return null;
+  const start = eh * 60 + em;
+  const end = nh * 60 + nm;
+  let diff = end - start;
+  if (diff < 0) diff += 24 * 60;
+  const hours = Math.floor(diff / 60);
+  const mins = diff % 60;
+  if (hours === 0 && mins === 0) return null;
+  if (hours === 0) return `${mins} دقيقة`;
+  if (mins === 0) return `${hours} ساعة`;
+  return `${hours} ساعة و${mins} دقيقة`;
+}
+
+export function ageFromBirthYear(birthYear: string): string {
+  const year = parseInt(birthYear, 10);
+  if (Number.isNaN(year) || year < 1900 || year > new Date().getFullYear()) return '';
+  const age = new Date().getFullYear() - year;
+  if (age < 0) return '';
+  return String(age);
+}

@@ -7,7 +7,7 @@ import { Card } from '@/src/components/Card';
 import { SwipeableCard } from '@/src/components/SwipeableCard';
 import { searchInterventions, findSimilarNames } from '@/src/utils/search';
 import { formatShortDate, formatFullAddress } from '@/src/utils/helpers';
-import { Pin, Search, LayoutGrid, List, PlusCircle, MapPin, Users, Clock, Archive as ArchiveIcon, ChevronLeft, AlertTriangle, Undo2, Columns2 } from 'lucide-react-native';
+import { Pin, Search, LayoutGrid, List, PlusCircle, MapPin, Users, Clock, Send, ChevronLeft, AlertTriangle, Undo2, Columns2 } from 'lucide-react-native';
 import { router } from 'expo-router';
 import type { Intervention } from '@/src/types';
 import * as Haptics from 'expo-haptics';
@@ -22,7 +22,7 @@ export default function HomeScreen() {
   const [showSearch, setShowSearch] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [showSimilarAlert, setShowSimilarAlert] = useState(false);
-  const [archivedUndo, setArchivedUndo] = useState<{ id: string; prevStatus: Intervention['status'] } | null>(null);
+  const [sentUndo, setSentUndo] = useState<{ id: string; prevStatus: Intervention['status'] } | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const cycleLayout = useCallback(() => {
@@ -30,26 +30,26 @@ export default function HomeScreen() {
     updateSettings({ cardLayout: next });
   }, [cardLayout, updateSettings]);
 
-  const handleSwipeArchive = useCallback((id: string) => {
+  const handleSwipeSent = useCallback((id: string) => {
     const inv = interventions.find(i => i.id === id);
     if (!inv) return;
     const prevStatus = inv.status;
-    setInterventionStatus(id, 'archived');
+    setInterventionStatus(id, 'sent');
     if (Platform.OS !== 'web') {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
-    setArchivedUndo({ id, prevStatus });
+    setSentUndo({ id, prevStatus });
     if (undoTimer.current) clearTimeout(undoTimer.current);
-    undoTimer.current = setTimeout(() => setArchivedUndo(null), 5000);
+    undoTimer.current = setTimeout(() => setSentUndo(null), 5000);
   }, [interventions, setInterventionStatus]);
 
-  const handleUndoArchive = useCallback(() => {
-    if (archivedUndo) {
-      setInterventionStatus(archivedUndo.id, archivedUndo.prevStatus);
-      setArchivedUndo(null);
+  const handleUndoSent = useCallback(() => {
+    if (sentUndo) {
+      setInterventionStatus(sentUndo.id, sentUndo.prevStatus);
+      setSentUndo(null);
       if (undoTimer.current) clearTimeout(undoTimer.current);
     }
-  }, [archivedUndo, setInterventionStatus]);
+  }, [sentUndo, setInterventionStatus]);
 
   const activeInterventions = useMemo(() =>
     interventions.filter(i => i.status === 'active'),
@@ -178,7 +178,7 @@ export default function HomeScreen() {
         <View style={{ width: gridWidth, marginBottom: 12 }}>
           <SwipeableCard
             theme={theme}
-            onArchive={() => handleSwipeArchive(item.id)}
+            onArchive={() => handleSwipeSent(item.id)}
             onPress={() => router.push(`/intervention/${item.id}`)}
           >
             {cardInner}
@@ -191,7 +191,7 @@ export default function HomeScreen() {
       <View style={{ marginBottom: cardLayout === 'list' ? 8 : 12 }}>
         <SwipeableCard
           theme={theme}
-          onArchive={() => handleSwipeArchive(item.id)}
+          onArchive={() => handleSwipeSent(item.id)}
           onPress={() => router.push(`/intervention/${item.id}`)}
         >
           {cardInner}

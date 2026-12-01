@@ -8,6 +8,7 @@ import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { ComboInput } from '@/src/components/ComboInput';
 import { TimeField } from '@/src/components/TimeField';
+import { AgeField } from '@/src/components/AgeField';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { getEffectiveDestination, generateId, getTodayISO } from '@/src/utils/helpers';
 import { PlusCircle, Trash2, Users, Save, ArrowRight, UserPlus } from 'lucide-react-native';
@@ -88,7 +89,7 @@ export default function AddInterventionScreen() {
             <Text style={[styles.victimName, { color: theme.text, fontFamily: 'Cairo-Bold' }]}>
               {victim.fullName || 'ضحية بدون اسم'}
             </Text>
-            {victim.age && <Text style={[styles.victimAge, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>العمر: {victim.age}</Text>}
+            {victim.age && <Text style={[styles.victimAge, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>العمر: {victim.age} سنة</Text>}
             {victim.condition && <Text style={[styles.victimCondition, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>الحالة: {victim.condition}</Text>}
             {effectiveDest && <Text style={[styles.victimDest, { color: theme.textMuted, fontFamily: 'Cairo-Regular', fontSize: 13 }]}>الوجهة: {effectiveDest}{victim.useSharedDestination ? ' (مشترك)' : ''}</Text>}
           </View>
@@ -219,9 +220,9 @@ export default function AddInterventionScreen() {
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
           <TimeField
-            label="وقت الدخول"
-            value={entryTime}
-            onValueChange={setEntryTime}
+            label="وقت التوجيه"
+            value={dispatchTime}
+            onValueChange={setDispatchTime}
             theme={theme}
             optional
           />
@@ -229,9 +230,9 @@ export default function AddInterventionScreen() {
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
 
           <TimeField
-            label="وقت التوجيه"
-            value={dispatchTime}
-            onValueChange={setDispatchTime}
+            label="وقت الدخول"
+            value={entryTime}
+            onValueChange={setEntryTime}
             theme={theme}
             optional
           />
@@ -321,7 +322,7 @@ function VictimEditModal({
 
         <ScrollView style={styles.modalScroll} contentContainerStyle={{ paddingBottom: 20 }}>
           <TextField label="الاسم واللقب" value={fullName} onChangeText={setFullName} theme={theme} placeholder="الاسم الكامل" optional />
-          <TextField label="العمر" value={age} onChangeText={setAge} theme={theme} placeholder="العمر" optional />
+          <AgeField value={age} onChange={setAge} theme={theme} optional />
 
           <ComboInput
             label="الحالة"

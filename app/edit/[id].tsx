@@ -8,6 +8,7 @@ import { Button } from '@/src/components/Button';
 import { Card } from '@/src/components/Card';
 import { ComboInput } from '@/src/components/ComboInput';
 import { TimeField } from '@/src/components/TimeField';
+import { AgeField } from '@/src/components/AgeField';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { getEffectiveDestination, generateId } from '@/src/utils/helpers';
 import { PlusCircle, Trash2, Users, Save, ArrowRight, UserPlus } from 'lucide-react-native';
@@ -99,7 +100,7 @@ export default function EditInterventionScreen() {
                 <View style={styles.victimCardHeader}>
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.victimName, { color: theme.text, fontFamily: 'Cairo-Bold' }]}>{v.fullName || 'بدون اسم'}</Text>
-                    {v.age && <Text style={[styles.victimDetail, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>العمر: {v.age}</Text>}
+                    {v.age && <Text style={[styles.victimDetail, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>العمر: {v.age} سنة</Text>}
                     {v.condition && <Text style={[styles.victimDetail, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>الحالة: {v.condition}</Text>}
                     <Text style={[styles.victimDest, { color: theme.textMuted, fontFamily: 'Cairo-Regular', fontSize: 13 }]}>
                       الوجهة: {getEffectiveDestination(v, intervention) || 'غير محدد'}{v.useSharedDestination ? ' (مشترك)' : ' (خاص)'}
@@ -142,9 +143,9 @@ export default function EditInterventionScreen() {
           <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: 'Cairo-Bold' }]}>الأوقات</Text>
           <TimeField label="وقت الخروج" value={exitTime} onValueChange={setExitTime} theme={theme} optional />
           <View style={[styles.divider, { backgroundColor: theme.border }]} />
-          <TimeField label="وقت الدخول" value={entryTime} onValueChange={setEntryTime} theme={theme} optional />
-          <View style={[styles.divider, { backgroundColor: theme.border }]} />
           <TimeField label="وقت التوجيه" value={dispatchTime} onValueChange={setDispatchTime} theme={theme} optional />
+          <View style={[styles.divider, { backgroundColor: theme.border }]} />
+          <TimeField label="وقت الدخول" value={entryTime} onValueChange={setEntryTime} theme={theme} optional />
         </Card>
 
         <Button title={saved ? 'تم الحفظ' : 'حفظ التغييرات'} onPress={handleSave} theme={theme} variant="primary" size="large" fullWidth icon={<Save size={20} color="#FFF" />} disabled={saved} />
@@ -209,7 +210,7 @@ function VictimEditSheet({ victim, theme, settings, sharedDestination, onUpdate,
         </View>
         <ScrollView style={styles.modalScroll} contentContainerStyle={{ paddingBottom: 20 }}>
           <TextField label="الاسم واللقب" value={fullName} onChangeText={setFullName} theme={theme} placeholder="الاسم الكامل" optional />
-          <TextField label="العمر" value={age} onChangeText={setAge} theme={theme} placeholder="العمر" optional />
+          <AgeField value={age} onChange={setAge} theme={theme} optional />
           <ComboInput label="الحالة" value={condition} onChangeText={setCondition} suggestions={settings.statusOptions} theme={theme} placeholder="اختر أو اكتب الحالة" optional />
           <View style={styles.destinationSection}>
             <Text style={[styles.sectionLabel, { color: theme.textSecondary, fontFamily: 'Cairo-SemiBold' }]}>الوجهة</Text>

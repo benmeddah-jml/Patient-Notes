@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Home, PlusCircle, Archive, Settings as SettingsIcon } from 'lucide-react-native';
+import { Home, PlusCircle, Send, Settings as SettingsIcon } from 'lucide-react-native';
 import { useApp } from '@/src/context/AppContext';
 import { useTheme } from '@/src/theme';
 import { StyleSheet, Platform } from 'react-native';
@@ -43,10 +43,10 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="archive"
+        name="sent"
         options={{
-          title: 'الأرشيف',
-          tabBarIcon: ({ color }) => <Archive size={24} color={color} strokeWidth={2} />,
+          title: 'تم الإرسال',
+          tabBarIcon: ({ color }) => <Send size={24} color={color} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen

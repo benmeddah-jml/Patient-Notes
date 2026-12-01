@@ -16,7 +16,7 @@ export function formatInterventionReport(intervention: Intervention): string {
 
   if (singleVictim) {
     if (singleVictim.fullName) lines.push(`الاسم: ${singleVictim.fullName}`);
-    if (singleVictim.age) lines.push(`السن: ${singleVictim.age}`);
+    if (singleVictim.age) lines.push(`السن: ${singleVictim.age} سنة`);
     if (singleVictim.condition) lines.push(`الحالة: ${singleVictim.condition}`);
 
     if (fullAddress) lines.push(`العنوان: ${fullAddress}`);
@@ -27,7 +27,7 @@ export function formatInterventionReport(intervention: Intervention): string {
     intervention.victims.forEach((v, i) => {
       const parts: string[] = [];
       if (v.fullName) parts.push(v.fullName);
-      if (v.age) parts.push(`${v.age} سنة`);
+      if (v.age) parts.push(`العمر ${v.age} سنة`);
       if (v.condition) parts.push(`لديه ${v.condition}`);
       const dest = getEffectiveDestination(v, intervention);
       if (dest && !v.useSharedDestination && dest !== intervention.sharedDestination) {
@@ -51,7 +51,7 @@ export function formatInterventionReport(intervention: Intervention): string {
 export function formatVictimReport(victim: Victim, intervention: Intervention): string {
   const lines: string[] = [];
   if (victim.fullName) lines.push(`الاسم: ${victim.fullName}`);
-  if (victim.age) lines.push(`السن: ${victim.age}`);
+  if (victim.age) lines.push(`السن: ${victim.age} سنة`);
   if (victim.condition) lines.push(`الحالة: ${victim.condition}`);
   const fullAddress = formatFullAddress(intervention);
   if (fullAddress) lines.push(`العنوان: ${fullAddress}`);

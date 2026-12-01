@@ -49,7 +49,7 @@ export function ComboInput({ label, value, onChangeText, suggestions, theme, pla
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, showDropdown && styles.containerOpen]}>
       {label && (
         <View style={styles.labelRow}>
           <Text style={[styles.label, { color: theme.textSecondary, fontFamily: 'Cairo-SemiBold' }]}>{label}</Text>
@@ -106,7 +106,8 @@ export function ComboInput({ label, value, onChangeText, suggestions, theme, pla
 }
 
 const styles = StyleSheet.create({
-  container: { marginBottom: 14, position: 'relative', zIndex: 100 },
+  container: { marginBottom: 14, position: 'relative', zIndex: 1 },
+  containerOpen: { zIndex: 10000 },
   labelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
   label: { fontSize: 14 },
   optional: { fontSize: 12 },
@@ -129,7 +130,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 0,
     borderBottomLeftRadius: 12,
     borderBottomRightRadius: 12,
-    zIndex: 9999,
+    zIndex: 10001,
     elevation: 12,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
