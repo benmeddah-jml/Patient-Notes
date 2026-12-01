@@ -373,10 +373,10 @@ export default function HomeScreen() {
         </ScrollView>
       )}
 
-      {archivedUndo && (
+      {sentUndo && (
         <View style={[styles.undoToast, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.undoToastText, { color: theme.text, fontFamily: 'Cairo-Regular' }]}>تمت الأرشفة</Text>
-          <TouchableOpacity onPress={handleUndoArchive} style={[styles.undoBtn, { backgroundColor: theme.primary }]}>
+          <Text style={[styles.undoToastText, { color: theme.text, fontFamily: 'Cairo-Regular' }]}>تم نقل التدخل إلى قائمة تم الإرسال</Text>
+          <TouchableOpacity onPress={handleUndoSent} style={[styles.undoBtn, { backgroundColor: theme.primary }]}>
             <Undo2 size={16} color="#FFFFFF" />
             <Text style={styles.undoBtnText}>تراجع</Text>
           </TouchableOpacity>
@@ -437,6 +437,7 @@ const styles = StyleSheet.create({
   timeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   timeText: { fontSize: 11 },
   searchResultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  listContent: { padding: 16 },
   searchTitle: { fontSize: 16, fontWeight: '700' },
   searchSub: { fontSize: 13, marginTop: 4 },
   searchMeta: { fontSize: 12, marginTop: 4 },

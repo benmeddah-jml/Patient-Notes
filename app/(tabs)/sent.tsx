@@ -5,7 +5,7 @@ import { useApp } from '@/src/context/AppContext';
 import { useTheme } from '@/src/theme';
 import { Card } from '@/src/components/Card';
 import { formatShortDate, getEffectiveDestination, formatFullAddress } from '@/src/utils/helpers';
-import { Search, ChevronLeft, Users, MapPin, Clock, Send, RotateCcw, SendAndArchive } from 'lucide-react-native';
+import { Search, ChevronLeft, Users, MapPin, Clock, Send, RotateCcw } from 'lucide-react-native';
 import { router } from 'expo-router';
 import type { Intervention } from '@/src/types';
 
@@ -139,7 +139,7 @@ export default function SentScreen() {
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <View style={styles.emptyState}>
-            <SendAndArchive size={48} color={theme.textMuted} />
+            <Send size={48} color={theme.textMuted} />
             <Text style={[styles.emptyTitle, { color: theme.textMuted, fontFamily: 'Cairo-Regular' }]}>
               {searchQuery ? 'لا توجد نتائج' : 'لا توجد تدخلات في قائمة تم الإرسال'}
             </Text>

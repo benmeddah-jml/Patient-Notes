@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, Platform } from 'react-native';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native';
 import type { Theme } from '@/src/theme';
 import { Clock, X } from 'lucide-react-native';
 import { getCurrentTime } from '@/src/utils/helpers';
@@ -99,7 +99,7 @@ export function TimeField({ label, value, onValueChange, theme, optional }: Time
           onChangeText={handleTextChange}
           placeholder="HH:MM"
           placeholderTextColor={theme.textMuted}
-          keyboardType={Platform.OS === 'web' ? 'text' : 'numeric'}
+          keyboardType="numeric"
           textAlign="center"
           maxLength={5}
           style={[styles.input, { color: theme.text, fontFamily: 'Cairo-SemiBold' }]}

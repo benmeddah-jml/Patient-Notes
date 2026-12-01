@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patient-notes-v1';
+const CACHE_NAME = 'patient-notes-v2';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
