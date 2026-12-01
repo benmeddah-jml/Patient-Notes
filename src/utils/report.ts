@@ -1,5 +1,5 @@
 import type { Intervention, Victim } from '@/src/types';
-import { getEffectiveDestination, formatFullAddress } from '@/src/utils/helpers';
+import { getEffectiveDestination, formatFullAddress, formatDuration } from '@/src/utils/helpers';
 
 export function formatInterventionReport(intervention: Intervention): string {
   const lines: string[] = [];
@@ -12,6 +12,8 @@ export function formatInterventionReport(intervention: Intervention): string {
     if (intervention.exitTime) lines.push(`وقت الخروج: ${intervention.exitTime}`);
     if (intervention.entryTime) lines.push(`وقت الدخول: ${intervention.entryTime}`);
     if (intervention.dispatchTime) lines.push(`وقت التوجيه: ${intervention.dispatchTime}`);
+    const duration = formatDuration(intervention.exitTime, intervention.entryTime);
+    if (duration) lines.push(`مدة التدخل: ${duration}`);
   };
 
   if (singleVictim) {
@@ -60,6 +62,8 @@ export function formatVictimReport(victim: Victim, intervention: Intervention): 
   if (intervention.exitTime) lines.push(`وقت الخروج: ${intervention.exitTime}`);
   if (intervention.entryTime) lines.push(`وقت الدخول: ${intervention.entryTime}`);
   if (intervention.dispatchTime) lines.push(`وقت التوجيه: ${intervention.dispatchTime}`);
+  const duration = formatDuration(intervention.exitTime, intervention.entryTime);
+  if (duration) lines.push(`مدة التدخل: ${duration}`);
   return lines.join('\n');
 }
 

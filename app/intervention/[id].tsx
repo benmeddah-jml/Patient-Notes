@@ -5,7 +5,7 @@ import { useApp } from '@/src/context/AppContext';
 import { useTheme, isCardColorDarkText } from '@/src/theme';
 import { Card } from '@/src/components/Card';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
-import { formatArabicDate, getEffectiveDestination, formatFullAddress } from '@/src/utils/helpers';
+import { formatArabicDate, getEffectiveDestination, formatFullAddress, formatDuration } from '@/src/utils/helpers';
 import { formatInterventionReport, formatVictimReport } from '@/src/utils/report';
 import { ArrowRight, Pin, Share2, Copy, Trash2, Archive as ArchiveIcon, RotateCcw, Send, Clock, MapPin, Users, Edit2, ChevronLeft, Palette, FileText, Navigation, Calendar } from 'lucide-react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -195,6 +195,9 @@ export default function InterventionDetailScreen() {
                   )}
                   {intervention.dispatchTime && (
                     <DetailRow icon={<Clock size={18} color={tcMuted} />} label="وقت التوجيه" value={intervention.dispatchTime} textColor={tc} mutedColor={tcMuted} />
+                  )}
+                  {formatDuration(intervention.exitTime, intervention.entryTime) && (
+                    <DetailRow icon={<Clock size={18} color={tcMuted} />} label="مدة التدخل" value={formatDuration(intervention.exitTime, intervention.entryTime) || ''} textColor={tc} mutedColor={tcMuted} />
                   )}
                 </View>
 

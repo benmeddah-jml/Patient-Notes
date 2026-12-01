@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { Intervention, AppSettings, Victim } from '@/src/types';
 import { loadInterventions, saveInterventions, loadSettings, saveSettings } from '@/src/utils/storage';
 import { generateId } from '@/src/utils/helpers';
@@ -153,14 +153,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSettings(newSettings);
   }, []);
 
+  const value = useMemo(() => ({
+    interventions, settings, loaded,
+    addIntervention, updateIntervention, deleteIntervention,
+    setInterventionStatus, togglePin, setInterventionColor,
+    addVictim, updateVictim, deleteVictim,
+    updateSharedDestination, updateSettings, replaceAllData,
+  }), [interventions, settings, loaded,
+    addIntervention, updateIntervention, deleteIntervention,
+    setInterventionStatus, togglePin, setInterventionColor,
+    addVictim, updateVictim, deleteVictim,
+    updateSharedDestination, updateSettings, replaceAllData]);
+
   return (
-    <AppContext.Provider value={{
-      interventions, settings, loaded,
-      addIntervention, updateIntervention, deleteIntervention,
-      setInterventionStatus, togglePin, setInterventionColor,
-      addVictim, updateVictim, deleteVictim,
-      updateSharedDestination, updateSettings, replaceAllData,
-    }}>
+    <AppContext.Provider value={value}>
       {children}
     </AppContext.Provider>
   );

@@ -87,9 +87,21 @@ export function formatDuration(exitTime: string | null, entryTime: string | null
   const hours = Math.floor(diff / 60);
   const mins = diff % 60;
   if (hours === 0 && mins === 0) return null;
-  if (hours === 0) return `${mins} دقيقة`;
-  if (mins === 0) return `${hours} ساعة`;
-  return `${hours} ساعة و${mins} دقيقة`;
+  return `${hoursPart(hours)}${mins > 0 ? ` و${minsPart(mins)}` : ''}`;
+}
+
+function hoursPart(h: number): string {
+  if (h === 1) return 'ساعة';
+  if (h === 2) return 'ساعتان';
+  if (h <= 10) return `${h} ساعات`;
+  return `${h} ساعة`;
+}
+
+function minsPart(m: number): string {
+  if (m === 1) return 'دقيقة';
+  if (m === 2) return 'دقيقتان';
+  if (m <= 10) return `${m} دقائق`;
+  return `${m} دقيقة`;
 }
 
 export function ageFromBirthYear(birthYear: string): string {
