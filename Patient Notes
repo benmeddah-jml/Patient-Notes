@@ -1,0 +1,43 @@
+Patient Notes
+
+A Simple Offline-First Patient Intervention Documentation App
+
+Patient Notes is an Android application designed to help organize and document patient interventions in a simple and practical way.
+
+Features
+
+- Record patient intervention information.
+- Support multiple victims in one intervention.
+- Manage intervention destinations and statuses.
+- Record entry and exit times.
+- Automatically calculate intervention duration.
+- Search and manage saved records.
+- Share intervention reports as text.
+- Offline-first functionality.
+- Simple and user-friendly interface.
+
+Download
+
+"Download Patient Notes v1.0.0 (APK)" (https://github.com/benmeddah-jml/Patient-Notes/releases/download/v1.0.0/Patient.Notes.apk)
+
+Installation
+
+1. Download the APK file.
+2. Open the downloaded file on your Android device.
+3. Follow Android's installation instructions.
+
+Privacy Notice
+
+Patient Notes is designed for local data storage. Protect access to your device and create backups of important records.
+
+Do not enter real patient information unless the application has been reviewed and approved for that use by the responsible organization.
+
+Version
+
+Current release: v1.0.0
+
+Platform: Android
+
+Developer
+
+benmeddah-jml
