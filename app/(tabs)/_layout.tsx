@@ -1,12 +1,14 @@
 import { Tabs } from 'expo-router';
-import { Home, PlusCircle, Send, Settings as SettingsIcon } from 'lucide-react-native';
+import { Home, ChartColumn, Send, Settings as SettingsIcon } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '@/src/context/AppContext';
 import { useTheme } from '@/src/theme';
-import { StyleSheet, Platform } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 export default function TabLayout() {
   const { settings } = useApp();
   const theme = useTheme(settings.theme);
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -18,9 +20,9 @@ export default function TabLayout() {
           backgroundColor: theme.headerBg,
           borderTopColor: theme.border,
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 88 : 64,
-          paddingBottom: Platform.OS === 'ios' ? 28 : 8,
-          paddingTop: 8,
+          height: 72 + insets.bottom,
+          paddingBottom: 8 + insets.bottom,
+          paddingTop: 6,
         },
         tabBarLabelStyle: {
           fontFamily: 'Cairo-SemiBold',
@@ -38,8 +40,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="add"
         options={{
-          title: 'إضافة تدخل',
-          tabBarIcon: ({ color }) => <PlusCircle size={24} color={color} strokeWidth={2} />,
+          href: null,
         }}
       />
       <Tabs.Screen
@@ -47,6 +48,13 @@ export default function TabLayout() {
         options={{
           title: 'تم الإرسال',
           tabBarIcon: ({ color }) => <Send size={24} color={color} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="stats"
+        options={{
+          title: 'الإحصائيات',
+          tabBarIcon: ({ color }) => <ChartColumn size={24} color={color} strokeWidth={2} />,
         }}
       />
       <Tabs.Screen

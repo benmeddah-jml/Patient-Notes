@@ -10,7 +10,6 @@ import { Card } from '@/src/components/Card';
 import { Button } from '@/src/components/Button';
 import { ConfirmDialog } from '@/src/components/ConfirmDialog';
 import { createBackup, validateBackup } from '@/src/utils/storage';
-import { calculateStats } from '@/src/utils/search';
 import { Download, Upload, Moon, Sun, Smartphone, Info, Check, AlertTriangle, Shield, FileText, Tag, Plus, Pencil, Trash2, X, MapPin } from 'lucide-react-native';
 import type { ThemeMode } from '@/src/theme';
 
@@ -22,8 +21,6 @@ export default function SettingsScreen() {
   const [busy, setBusy] = useState(false);
   const [confirmRestore, setConfirmRestore] = useState<string | null>(null);
   const [restoreData, setRestoreData] = useState<any>(null);
-
-  const stats = calculateStats(interventions);
 
   const showMessage = (msg: string) => {
     setMessage(msg);
@@ -67,13 +64,16 @@ export default function SettingsScreen() {
   const handleRestore = async () => {
     setBusy(true);
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true });
+      const result = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
       if (result.canceled || !result.assets?.length) {
         setBusy(false);
         return;
       }
       const fileUri = result.assets[0].uri;
-      const content = await readAsStringAsync(fileUri, { encoding: EncodingType.UTF8 });
+      const picked = result.assets[0].file;
+      const content = Platform.OS === 'web' && picked
+        ? await picked.text()
+        : await readAsStringAsync(fileUri, { encoding: EncodingType.UTF8 });
       const data = validateBackup(content);
       if (!data) {
         showError('الملف غير صالح أو تالف');
@@ -206,20 +206,6 @@ export default function SettingsScreen() {
           )}
         </Card>
 
-        <Card theme={theme} style={{ marginBottom: 16 }}>
-          <View style={styles.cardTitleRow}>
-            <Info size={20} color={theme.primary} />
-            <Text style={[styles.cardTitle, { color: theme.text, fontFamily: 'Cairo-Bold' }]}>الإحصائيات</Text>
-          </View>
-          <View style={styles.statsGrid}>
-            <StatBox label="إجمالي التدخلات" value={stats.totalInterventions} theme={theme} />
-            <StatBox label="إجمالي الضحايا" value={stats.totalVictims} theme={theme} />
-          </View>
-          <View style={styles.statsGrid}>
-            <StatBox label="نشطة" value={stats.activeCount} theme={theme} />
-            <StatBox label="مؤرشفة" value={stats.archivedCount} theme={theme} />
-          </View>
-        </Card>
 
         <Card theme={theme} style={{ marginBottom: 16 }}>
           <View style={styles.cardTitleRow}>

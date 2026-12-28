@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Intervention, AppSettings, BackupData } from '@/src/types';
 
@@ -13,16 +14,13 @@ const defaultSettings: AppSettings = {
   locationOptions: ['حي 11 ديسمبر', 'حي 20 أوت', 'حي 5 جويلية', 'وسط المدينة', 'المدخل الشرقي', 'المدخل الغربي'],
 };
 
+/** Throws when stored data cannot be read, so that it is never saved over. */
 export async function loadInterventions(): Promise<Intervention[]> {
-  try {
-    const data = await AsyncStorage.getItem(INTERVENTIONS_KEY);
-    if (data) {
-      return JSON.parse(data) as Intervention[];
-    }
-    return [];
-  } catch {
-    return [];
-  }
+  const data = await AsyncStorage.getItem(INTERVENTIONS_KEY);
+  if (!data) return [];
+  const list = JSON.parse(data);
+  if (!Array.isArray(list)) throw new Error('Stored interventions are not a list');
+  return list as Intervention[];
 }
 
 export async function saveInterventions(interventions: Intervention[]): Promise<void> {
@@ -30,6 +28,7 @@ export async function saveInterventions(interventions: Intervention[]): Promise<
     await AsyncStorage.setItem(INTERVENTIONS_KEY, JSON.stringify(interventions));
   } catch (e) {
     console.error('Failed to save interventions', e);
+    Alert.alert('تعذر حفظ البيانات', 'أنشئ نسخة احتياطية الآن من الإعدادات.');
   }
 }
 
@@ -66,9 +65,10 @@ export async function createBackup(interventions: Intervention[], settings: AppS
 
 export function validateBackup(jsonString: string): BackupData | null {
   try {
-    const data = JSON.parse(jsonString) as BackupData;
+    const data = JSON.parse(jsonString.replace(/^\uFEFF/, '')) as BackupData;
     if (!data || typeof data !== 'object') return null;
     if (!Array.isArray(data.interventions)) return null;
+    if (data.interventions.some((x) => !x || !x.id || !Array.isArray(x.victims))) return null;
     if (!data.settings || typeof data.settings !== 'object') return null;
     return data;
   } catch {

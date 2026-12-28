@@ -1,3 +1,4 @@
+import { Alert } from 'react-native';
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import type { Intervention, AppSettings, Victim } from '@/src/types';
 import { loadInterventions, saveInterventions, loadSettings, saveSettings } from '@/src/utils/storage';
@@ -36,10 +37,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const [invs, sett] = await Promise.all([loadInterventions(), loadSettings()]);
-      setInterventions(invs);
-      setSettings(sett);
-      setLoaded(true);
+      try {
+        const [invs, sett] = await Promise.all([loadInterventions(), loadSettings()]);
+        setInterventions(invs);
+        setSettings(sett);
+        setLoaded(true);
+      } catch (e) {
+        console.error('Failed to load data', e);
+        Alert.alert('تعذرت قراءة البيانات', 'لم يُحذف شيء. أغلق التطبيق وأعد فتحه، ولا تضف تدخلات الآن.');
+      }
     })();
   }, []);
 
