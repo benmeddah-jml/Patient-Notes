@@ -23,7 +23,7 @@ export default function EditInterventionScreen() {
   const intervention = useMemo(() => interventions.find(i => i.id === id), [interventions, id]);
 
   const [location, setLocation] = useState(intervention?.location || '');
-  const [building, buildingType, setBuilding] = useState(intervention?.building || '');
+  const [building, setBuilding] = useState(intervention?.building || '');
   const [buildingType, setBuildingType] = useState<'building' | 'shatr'>(intervention?.buildingType ?? 'building');
   const [doorNumber, setDoorNumber] = useState(intervention?.doorNumber || '');
   const [sharedDestination, setSharedDestination] = useState(intervention?.sharedDestination || '');
@@ -61,7 +61,7 @@ export default function EditInterventionScreen() {
 
   const handleSave = () => {
     updateIntervention(intervention.id, {
-      location, building, doorNumber, sharedDestination, generalNotes, exitTime, entryTime, dispatchTime,
+      location, building, buildingType, doorNumber, sharedDestination, generalNotes, exitTime, entryTime, dispatchTime,
     });
     setSaved(true);
     setTimeout(() => router.back(), 800);

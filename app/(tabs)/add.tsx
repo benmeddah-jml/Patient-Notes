@@ -22,7 +22,7 @@ export default function AddInterventionScreen() {
   const [date] = useState(getTodayISO());
   const [time] = useState('');
   const [location, setLocation] = useState('');
-  const [building, buildingType, setBuilding] = useState('');
+  const [building, setBuilding] = useState('');
   const [buildingType, setBuildingType] = useState<'building' | 'shatr'>('building');
   const [doorNumber, setDoorNumber] = useState('');
   const [sharedDestination, setSharedDestination] = useState('');
@@ -66,7 +66,7 @@ export default function AddInterventionScreen() {
       date,
       time,
       location,
-      building,
+      building, buildingType,
       doorNumber,
       sharedDestination,
       generalNotes,
