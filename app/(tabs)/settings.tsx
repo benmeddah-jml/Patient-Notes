@@ -208,7 +208,7 @@ export default function SettingsScreen() {
 
         <Image
           source={require('../../assets/images/signature.png')}
-          style={{ width: '100%', aspectRatio: 8 / 3, borderRadius: 16, marginBottom: 16 }}
+          style={{ width: '100%', height: undefined, aspectRatio: 8 / 3, borderRadius: 16, marginBottom: 16 }}
           resizeMode="contain"
           accessibilityLabel="Developed by Djamel Benmeddah"
         />
