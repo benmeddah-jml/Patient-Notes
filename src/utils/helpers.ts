@@ -70,7 +70,7 @@ export function getEffectiveDestination(victim: Victim, intervention: Interventi
 export function formatFullAddress(intervention: Intervention): string {
   const parts: string[] = [];
   if (intervention.location) parts.push(intervention.location);
-  if (intervention.building) parts.push(`عمارة ${intervention.building}`);
+  if (intervention.building) parts.push(`${intervention.buildingType === 'shatr' ? 'شطر' : 'عمارة'} ${intervention.building}`);
   if (intervention.doorNumber) parts.push(`رقم الباب ${intervention.doorNumber}`);
   return parts.join('، ');
 }

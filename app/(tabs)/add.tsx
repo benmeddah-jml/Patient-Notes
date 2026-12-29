@@ -22,7 +22,8 @@ export default function AddInterventionScreen() {
   const [date] = useState(getTodayISO());
   const [time] = useState('');
   const [location, setLocation] = useState('');
-  const [building, setBuilding] = useState('');
+  const [building, buildingType, setBuilding] = useState('');
+  const [buildingType, setBuildingType] = useState<'building' | 'shatr'>('building');
   const [doorNumber, setDoorNumber] = useState('');
   const [sharedDestination, setSharedDestination] = useState('');
   const [generalNotes, setGeneralNotes] = useState('');
@@ -160,10 +161,21 @@ export default function AddInterventionScreen() {
             optional
           />
 
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+            {([['building', 'العمارة'], ['shatr', 'شطر']] as const).map(([key, name]) => (
+              <TouchableOpacity
+                key={key}
+                onPress={() => setBuildingType(key)}
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: buildingType === key ? theme.primary : theme.border, backgroundColor: buildingType === key ? theme.primaryLight : 'transparent' }}
+              >
+                <Text style={{ color: buildingType === key ? theme.primary : theme.textSecondary, fontFamily: 'Cairo-SemiBold' }}>{name}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
           <View style={styles.dualRow}>
             <View style={styles.dualField}>
               <TextField
-                label="العمارة"
+                label={buildingType === 'shatr' ? 'شطر' : 'العمارة'}
                 value={building}
                 onChangeText={setBuilding}
                 theme={theme}
@@ -184,7 +196,7 @@ export default function AddInterventionScreen() {
           </View>
 
           <ComboInput
-            label="الوجهة المشتركة"
+            label="الوجهة"
             value={sharedDestination}
             onChangeText={setSharedDestination}
             suggestions={settings.destinationOptions}
@@ -344,7 +356,7 @@ function VictimEditModal({
                 {useShared && <Text style={{ color: '#FFF', fontSize: 12 }}>✓</Text>}
               </View>
               <Text style={[styles.toggleText, { color: theme.text, fontFamily: 'Cairo-Regular' }]}>
-                استخدام الوجهة المشتركة{sharedDestination ? ` (${sharedDestination})` : ''}
+                استخدام الوجهة{sharedDestination ? ` (${sharedDestination})` : ''}
               </Text>
             </TouchableOpacity>
 

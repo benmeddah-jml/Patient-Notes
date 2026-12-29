@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, FlatList, Platform } from 'react-native';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, Platform } from 'react-native';
 import type { Theme } from '@/src/theme';
 import { ChevronDown, X } from 'lucide-react-native';
 
@@ -28,18 +28,8 @@ export function ComboInput({ label, value, onChangeText, suggestions, theme, pla
   }, [value, suggestions]);
 
   const toggleDropdown = () => {
-    setShowDropdown(prev => {
-      const next = !prev;
-      if (next) {
-        if (!value.trim()) {
-          setFiltered(suggestions);
-        } else {
-          const q = value.trim().toLowerCase();
-          setFiltered(suggestions.filter(s => s.toLowerCase().includes(q)));
-        }
-      }
-      return next;
-    });
+    if (!showDropdown) setFiltered(suggestions);
+    setShowDropdown(!showDropdown);
   };
 
   const handlePick = (item: string) => {
@@ -83,22 +73,16 @@ export function ComboInput({ label, value, onChangeText, suggestions, theme, pla
           borderColor: showDropdown ? theme.primary : theme.border,
           shadowColor: theme.shadow,
         }]}>
-          <FlatList
-            data={filtered}
-            keyExtractor={(item, idx) => item + idx}
-            renderItem={({ item }) => (
+          {filtered.map((item, idx) => (
               <TouchableOpacity
+                key={item + idx}
                 onPress={() => handlePick(item)}
                 style={[styles.option, { borderBottomColor: theme.border, borderBottomWidth: 1, backgroundColor: value === item ? theme.primaryLight : 'transparent' }]}
                 hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
               >
                 <Text style={[styles.optionText, { color: value === item ? theme.primary : theme.text, fontFamily: 'Cairo-Regular' }]}>{item}</Text>
               </TouchableOpacity>
-            )}
-            scrollEnabled={filtered.length > 5}
-            style={{ maxHeight: 240 }}
-            keyboardShouldPersistTaps="always"
-          />
+          ))}
         </View>
       )}
     </View>
@@ -122,10 +106,6 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 16, paddingHorizontal: 16, height: '100%' },
   sideBtn: { paddingHorizontal: 14, height: '100%', justifyContent: 'center' },
   dropdown: {
-    position: 'absolute',
-    top: '100%',
-    left: 0,
-    right: 0,
     borderWidth: 1.5,
     borderTopWidth: 0,
     borderBottomLeftRadius: 12,

@@ -98,7 +98,7 @@ export default function StatsScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {tiles([['اليوم', data.today], ['هذا الأسبوع', data.week], ['هذا الشهر', data.month]])}
         {tiles([['كل التدخلات', data.totalInterventions], ['كل الضحايا', data.totalVictims]])}
-        {tiles([['نشطة', data.activeCount], ['تم الإرسال', data.sent], ['مؤرشفة', data.archivedCount]])}
+        {tiles([['نشطة', data.activeCount], ['تم الإرسال', data.sent]])}
         {data.duration !== null && tiles([['متوسط مدة التدخل (دقيقة)', data.duration]])}
         <Card theme={theme}>
           <Text style={[styles.title, bold]}>آخر 6 أشهر</Text>

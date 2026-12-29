@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Platform, ActivityIndicator, TextInput } from 'react-native';
+import { StyleSheet, Text, View, ScrollView, TouchableOpacity, Platform, ActivityIndicator, TextInput, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Sharing from 'expo-sharing';
 import { writeAsStringAsync, readAsStringAsync, EncodingType, documentDirectory, cacheDirectory } from 'expo-file-system/legacy';
@@ -205,6 +205,13 @@ export default function SettingsScreen() {
             </View>
           )}
         </Card>
+
+        <Image
+          source={require('../../assets/images/signature.png')}
+          style={{ width: '100%', aspectRatio: 8 / 3, borderRadius: 16, marginBottom: 16 }}
+          resizeMode="contain"
+          accessibilityLabel="Developed by Djamel Benmeddah"
+        />
 
 
         <Card theme={theme} style={{ marginBottom: 16 }}>

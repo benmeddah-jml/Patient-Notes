@@ -1,4 +1,4 @@
-export type InterventionStatus = 'active' | 'sent' | 'archived';
+export type InterventionStatus = 'active' | 'sent';
 
 export interface Victim {
   id: string;
@@ -16,6 +16,7 @@ export interface Intervention {
   time: string;
   location: string;
   building: string;
+  buildingType?: 'building' | 'shatr';
   doorNumber: string;
   sharedDestination: string;
   generalNotes: string;

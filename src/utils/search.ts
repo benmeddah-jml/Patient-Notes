@@ -60,7 +60,7 @@ export function searchInterventions(
 }
 
 export interface SearchFilters {
-  status: 'all' | 'active' | 'archived' | 'sent';
+  status: 'all' | 'active' | 'sent';
   date?: string;
   condition?: string;
   destination?: string;
@@ -68,7 +68,6 @@ export interface SearchFilters {
 
 function matchesFilters(inv: Intervention, filters: SearchFilters): boolean {
   if (filters.status === 'active' && inv.status !== 'active') return false;
-  if (filters.status === 'archived' && inv.status !== 'archived') return false;
   if (filters.status === 'sent' && inv.status !== 'sent') return false;
   if (filters.date && inv.date !== filters.date) return false;
   if (filters.condition) {
@@ -89,7 +88,6 @@ export interface Stats {
   todayCount: number;
   monthCount: number;
   activeCount: number;
-  archivedCount: number;
   sentCount: number;
 }
 
@@ -99,7 +97,6 @@ export function calculateStats(interventions: Intervention[]): Stats {
   let todayCount = 0;
   let monthCount = 0;
   let activeCount = 0;
-  let archivedCount = 0;
   let sentCount = 0;
 
   for (const inv of interventions) {
@@ -107,7 +104,6 @@ export function calculateStats(interventions: Intervention[]): Stats {
     if (inv.date === today) todayCount++;
     if (isSameMonth(inv.date)) monthCount++;
     if (inv.status === 'active') activeCount++;
-    else if (inv.status === 'archived') archivedCount++;
     else if (inv.status === 'sent') sentCount++;
   }
 
@@ -117,7 +113,6 @@ export function calculateStats(interventions: Intervention[]): Stats {
     todayCount,
     monthCount,
     activeCount,
-    archivedCount,
     sentCount,
   };
 }

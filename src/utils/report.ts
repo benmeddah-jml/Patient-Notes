@@ -10,8 +10,8 @@ export function formatInterventionReport(intervention: Intervention): string {
 
   const pushTimes = () => {
     if (intervention.exitTime) lines.push(`وقت الخروج: ${intervention.exitTime}`);
-    if (intervention.entryTime) lines.push(`وقت الدخول: ${intervention.entryTime}`);
     if (intervention.dispatchTime) lines.push(`وقت التوجيه: ${intervention.dispatchTime}`);
+    if (intervention.entryTime) lines.push(`وقت الدخول: ${intervention.entryTime}`);
     const duration = formatDuration(intervention.exitTime, intervention.entryTime);
     if (duration) lines.push(`مدة التدخل: ${duration}`);
   };
@@ -60,8 +60,8 @@ export function formatVictimReport(victim: Victim, intervention: Intervention): 
   const dest = getEffectiveDestination(victim, intervention);
   if (dest) lines.push(`الوجهة: ${dest}`);
   if (intervention.exitTime) lines.push(`وقت الخروج: ${intervention.exitTime}`);
-  if (intervention.entryTime) lines.push(`وقت الدخول: ${intervention.entryTime}`);
   if (intervention.dispatchTime) lines.push(`وقت التوجيه: ${intervention.dispatchTime}`);
+  if (intervention.entryTime) lines.push(`وقت الدخول: ${intervention.entryTime}`);
   const duration = formatDuration(intervention.exitTime, intervention.entryTime);
   if (duration) lines.push(`مدة التدخل: ${duration}`);
   return lines.join('\n');

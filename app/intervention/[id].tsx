@@ -20,7 +20,6 @@ export default function InterventionDetailScreen() {
   const intervention = useMemo(() => interventions.find(i => i.id === id), [interventions, id]);
 
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmArchive, setConfirmArchive] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -99,10 +98,11 @@ export default function InterventionDetailScreen() {
     setTimeout(() => setMessage(null), 2000);
   };
 
-  const statusLabel = (s: InterventionStatus) => s === 'active' ? 'نشط' : s === 'sent' ? 'تم الإرسال' : s === 'archived' ? 'مؤرشف' : s;
-  const statusColor = (s: InterventionStatus) => s === 'active' ? theme.success : s === 'sent' ? theme.primary : s === 'archived' ? theme.textMuted : theme.text;
+  const statusLabel = (s: InterventionStatus) => s === 'active' ? 'نشط' : s === 'sent' ? 'تم الإرسال' : s;
+  const statusColor = (s: InterventionStatus) => s === 'active' ? theme.success : s === 'sent' ? theme.primary : theme.text;
 
-  const hasSharedInfo = intervention.location || intervention.building || intervention.doorNumber || intervention.sharedDestination || intervention.exitTime || intervention.entryTime || intervention.dispatchTime || intervention.generalNotes;
+  const mainDest = intervention.sharedDestination || intervention.victims.map((v) => getEffectiveDestination(v, intervention)).find(Boolean) || '';
+  const hasSharedInfo = mainDest || intervention.location || intervention.building || intervention.doorNumber || intervention.sharedDestination || intervention.exitTime || intervention.entryTime || intervention.dispatchTime || intervention.generalNotes;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]} edges={['top']}>
@@ -144,8 +144,9 @@ export default function InterventionDetailScreen() {
               {formatArabicDate(intervention.date)}
             </Text>
           </View>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor(intervention.status) + '20', borderColor: statusColor(intervention.status) }]}>
-            <Text style={[styles.statusText, { color: statusColor(intervention.status), fontFamily: 'Cairo-SemiBold' }]}>{statusLabel(intervention.status)}</Text>
+          <View style={styles.statusButtons}>
+            <StatusBtn label="نشط" active={intervention.status === 'active'} onPress={() => setInterventionStatus(intervention.id, 'active')} theme={theme} color={theme.success} />
+            <StatusBtn label="تم الإرسال" active={intervention.status === 'sent'} onPress={() => setInterventionStatus(intervention.id, 'sent')} theme={theme} color={theme.primary} />
           </View>
         </View>
 
@@ -164,6 +165,63 @@ export default function InterventionDetailScreen() {
             <Text style={[styles.mainActionText, { color: theme.secondary }]}>تعديل</Text>
           </TouchableOpacity>
         </View>
+
+        {/* Victims section - clearly separated */}
+        {intervention.victims.length > 0 && (
+          <View style={styles.victimsSection}>
+            <View style={styles.victimsHeader}>
+              <Users size={22} color={theme.primary} />
+              <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: 'Cairo-Bold' }]}>الضحايا ({intervention.victims.length})</Text>
+            </View>
+            {intervention.victims.map((v, idx) => {
+              const dest = getEffectiveDestination(v, intervention);
+              return (
+                <Card key={v.id} theme={theme} elevation style={{ marginBottom: 10 }}>
+                  <View style={styles.victimTop}>
+                    <View style={[styles.victimIndex, { backgroundColor: theme.primary }]}>
+                      <Text style={styles.victimIndexText}>{idx + 1}</Text>
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.victimName, { color: theme.text, fontFamily: 'Cairo-Bold' }]}>{v.fullName || 'بدون اسم'}</Text>
+                      <View style={styles.victimDetailsRow}>
+                        {v.age ? (
+                          <View style={[styles.detailChip, { backgroundColor: theme.surfaceVariant }]}>
+                            <Text style={[styles.detailChipText, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>{v.age} سنة</Text>
+                          </View>
+                        ) : null}
+                        {v.condition ? (
+                          <View style={[styles.detailChip, { backgroundColor: theme.surfaceVariant }]}>
+                            <Text style={[styles.detailChipText, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>{v.condition}</Text>
+                          </View>
+                        ) : null}
+                      </View>
+                    </View>
+                  </View>
+
+                  {dest && dest !== mainDest ? (
+                    <View style={[styles.victimDestRow, { backgroundColor: theme.surfaceVariant }]}>
+                      <Navigation size={14} color={theme.secondary} />
+                      <Text style={[styles.victimDestText, { color: theme.text, fontFamily: 'Cairo-Regular' }]}>{dest}</Text>
+                    </View>
+                  ) : null}
+
+                  {v.notes && <Text style={[styles.victimNotes, { color: theme.textMuted, fontFamily: 'Cairo-Regular' }]}>ملاحظات: {v.notes}</Text>}
+
+                  <View style={[styles.victimActions, { borderTopColor: theme.border }]}>
+                    <TouchableOpacity onPress={() => shareVictim(v.id)} style={styles.victimActionBtn}>
+                      <Share2 size={16} color={theme.primary} />
+                      <Text style={[styles.actionText, { color: theme.primary, fontFamily: 'Cairo-Regular' }]}>مشاركة</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => copyVictim(v.id)} style={styles.victimActionBtn}>
+                      <Copy size={16} color={theme.secondary} />
+                      <Text style={[styles.actionText, { color: theme.secondary, fontFamily: 'Cairo-Regular' }]}>نسخ</Text>
+                    </TouchableOpacity>
+                  </View>
+                </Card>
+              );
+            })}
+          </View>
+        )}
 
         {/* Shared intervention info */}
         {hasSharedInfo ? (
@@ -184,8 +242,8 @@ export default function InterventionDetailScreen() {
                   {formatFullAddress(intervention) && (
                     <DetailRow icon={<MapPin size={18} color={tcMuted} />} label="العنوان" value={formatFullAddress(intervention)} textColor={tc} mutedColor={tcMuted} />
                   )}
-                  {intervention.sharedDestination && (
-                    <DetailRow icon={<Navigation size={18} color={tcMuted} />} label="الوجهة المشتركة" value={intervention.sharedDestination} textColor={tc} mutedColor={tcMuted} />
+                  {mainDest !== '' && (
+                    <DetailRow icon={<Navigation size={18} color={tcMuted} />} label="الوجهة" value={mainDest} textColor={tc} mutedColor={tcMuted} />
                   )}
                   {intervention.exitTime && (
                     <DetailRow icon={<Clock size={18} color={tcMuted} />} label="وقت الخروج" value={intervention.exitTime} textColor={tc} mutedColor={tcMuted} />
@@ -212,82 +270,6 @@ export default function InterventionDetailScreen() {
           })()
         ) : null}
 
-        {/* Victims section - clearly separated */}
-        {intervention.victims.length > 0 && (
-          <View style={styles.victimsSection}>
-            <View style={styles.victimsHeader}>
-              <Users size={22} color={theme.primary} />
-              <Text style={[styles.sectionTitle, { color: theme.text, fontFamily: 'Cairo-Bold' }]}>الضحايا ({intervention.victims.length})</Text>
-            </View>
-            {intervention.victims.map((v, idx) => {
-              const dest = getEffectiveDestination(v, intervention);
-              const hasOwnDest = !v.useSharedDestination && v.destination;
-              return (
-                <Card key={v.id} theme={theme} elevation style={{ marginBottom: 10 }}>
-                  <View style={styles.victimTop}>
-                    <View style={[styles.victimIndex, { backgroundColor: theme.primary }]}>
-                      <Text style={styles.victimIndexText}>{idx + 1}</Text>
-                    </View>
-                    <View style={{ flex: 1 }}>
-                      <Text style={[styles.victimName, { color: theme.text, fontFamily: 'Cairo-Bold' }]}>{v.fullName || 'بدون اسم'}</Text>
-                      <View style={styles.victimDetailsRow}>
-                        {v.age ? (
-                          <View style={[styles.detailChip, { backgroundColor: theme.surfaceVariant }]}>
-                            <Text style={[styles.detailChipText, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>{v.age} سنة</Text>
-                          </View>
-                        ) : null}
-                        {v.condition ? (
-                          <View style={[styles.detailChip, { backgroundColor: theme.surfaceVariant }]}>
-                            <Text style={[styles.detailChipText, { color: theme.textSecondary, fontFamily: 'Cairo-Regular' }]}>{v.condition}</Text>
-                          </View>
-                        ) : null}
-                      </View>
-                    </View>
-                  </View>
-
-                  <View style={[styles.victimDestRow, { backgroundColor: theme.surfaceVariant }]}>
-                    <Navigation size={14} color={hasOwnDest ? theme.secondary : theme.textMuted} />
-                    <Text style={[styles.victimDestText, { color: theme.text, fontFamily: 'Cairo-Regular' }]}>
-                      {dest || 'غير محدد'}
-                    </Text>
-                    {hasOwnDest && <View style={[styles.ownDestTag, { backgroundColor: theme.secondary + '30' }]}><Text style={[styles.ownDestText, { color: theme.secondary }]}>خاصة</Text></View>}
-                    {v.useSharedDestination && dest && <View style={[styles.sharedDestTag, { backgroundColor: theme.primary + '20' }]}><Text style={[styles.sharedDestText, { color: theme.primary }]}>مشترك</Text></View>}
-                  </View>
-
-                  {v.notes && <Text style={[styles.victimNotes, { color: theme.textMuted, fontFamily: 'Cairo-Regular' }]}>ملاحظات: {v.notes}</Text>}
-
-                  <View style={[styles.victimActions, { borderTopColor: theme.border }]}>
-                    <TouchableOpacity onPress={() => shareVictim(v.id)} style={styles.victimActionBtn}>
-                      <Share2 size={16} color={theme.primary} />
-                      <Text style={[styles.actionText, { color: theme.primary, fontFamily: 'Cairo-Regular' }]}>مشاركة</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => copyVictim(v.id)} style={styles.victimActionBtn}>
-                      <Copy size={16} color={theme.secondary} />
-                      <Text style={[styles.actionText, { color: theme.secondary, fontFamily: 'Cairo-Regular' }]}>نسخ</Text>
-                    </TouchableOpacity>
-                  </View>
-                </Card>
-              );
-            })}
-          </View>
-        )}
-
-        {/* Status control */}
-        <Card theme={theme} style={{ marginBottom: 14, marginTop: 14 }}>
-          <Text style={[styles.cardTitle, { color: theme.text, fontFamily: 'Cairo-Bold', marginBottom: 12 }]}>إدارة الحالة</Text>
-          <View style={styles.statusButtons}>
-            <StatusBtn label="نشط" active={intervention.status === 'active'} onPress={() => setInterventionStatus(intervention.id, 'active')} theme={theme} color={theme.success} />
-            <StatusBtn label="تم الإرسال" active={intervention.status === 'sent'} onPress={() => setInterventionStatus(intervention.id, 'sent')} theme={theme} color={theme.primary} />
-            <StatusBtn label="مؤرشف" active={intervention.status === 'archived'} onPress={() => setConfirmArchive(true)} theme={theme} color={theme.textMuted} />
-          </View>
-          {intervention.status === 'archived' && (
-            <TouchableOpacity onPress={() => setInterventionStatus(intervention.id, 'active')} style={[styles.restoreBtn, { borderColor: theme.primary }]}>
-              <RotateCcw size={16} color={theme.primary} />
-              <Text style={[styles.restoreText, { color: theme.primary, fontFamily: 'Cairo-SemiBold' }]}>استعادة من الأرشيف</Text>
-            </TouchableOpacity>
-          )}
-        </Card>
-
         <TouchableOpacity onPress={() => setConfirmDelete(true)} style={[styles.deleteBtn, { borderColor: theme.error }]}>
           <Trash2 size={18} color={theme.error} />
           <Text style={[styles.deleteText, { color: theme.error, fontFamily: 'Cairo-SemiBold' }]}>حذف التدخل نهائيًا</Text>
@@ -308,15 +290,6 @@ export default function InterventionDetailScreen() {
         danger
         onConfirm={() => { deleteIntervention(intervention.id); router.replace('/'); }}
         onCancel={() => setConfirmDelete(false)}
-        theme={theme}
-      />
-      <ConfirmDialog
-        visible={confirmArchive}
-        title="أرشفة التدخل"
-        message="سيتم نقل التدخل إلى الأرشيف مع الاحتفاظ بجميع البيانات."
-        confirmText="أرشفة"
-        onConfirm={() => { setInterventionStatus(intervention.id, 'archived'); setConfirmArchive(false); }}
-        onCancel={() => setConfirmArchive(false)}
         theme={theme}
       />
     </SafeAreaView>

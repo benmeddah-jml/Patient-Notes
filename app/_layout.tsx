@@ -1,9 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import * as SplashScreen from 'expo-splash-screen';
-import { I18nManager, Platform } from 'react-native';
+import { I18nManager, Platform, View, Text, Image } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { AppProvider } from '@/src/context/AppContext';
@@ -54,6 +54,12 @@ export default function RootLayout() {
     'Cairo-Bold': Cairo_700Bold,
   });
 
+  const [intro, setIntro] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setIntro(false), 1800);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     if (I18nManager.isRTL === false) {
       I18nManager.forceRTL(true);
@@ -68,6 +74,16 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) {
     return null;
+  }
+
+  if (intro) {
+    return (
+      <View style={{ flex: 1, backgroundColor: '#06246B', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+        <Image source={require('../assets/images/icon.png')} style={{ width: 160, height: 160 }} />
+        <Text style={{ color: '#FFFFFF', fontSize: 28, fontFamily: 'Cairo-Bold' }}>Patient Notes</Text>
+        <Text style={{ color: '#B9CCF5', fontSize: 13, fontFamily: 'Cairo-Regular' }}>Developed by Djamel Benmeddah</Text>
+      </View>
+    );
   }
 
   return (

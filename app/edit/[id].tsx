@@ -23,7 +23,8 @@ export default function EditInterventionScreen() {
   const intervention = useMemo(() => interventions.find(i => i.id === id), [interventions, id]);
 
   const [location, setLocation] = useState(intervention?.location || '');
-  const [building, setBuilding] = useState(intervention?.building || '');
+  const [building, buildingType, setBuilding] = useState(intervention?.building || '');
+  const [buildingType, setBuildingType] = useState<'building' | 'shatr'>(intervention?.buildingType ?? 'building');
   const [doorNumber, setDoorNumber] = useState(intervention?.doorNumber || '');
   const [sharedDestination, setSharedDestination] = useState(intervention?.sharedDestination || '');
   const [generalNotes, setGeneralNotes] = useState(intervention?.generalNotes || '');
@@ -125,16 +126,27 @@ export default function EditInterventionScreen() {
           <Text style={[styles.sectionLabel, { color: theme.primary, fontFamily: 'Cairo-Bold' }]}>بيانات التدخل</Text>
           <ComboInput label="مكان التدخل" value={location} onChangeText={setLocation} suggestions={settings.locationOptions} theme={theme} placeholder="اختر أو اكتب العنوان" optional />
 
+          <View style={{ flexDirection: 'row', gap: 8, marginBottom: 8 }}>
+            {([['building', 'العمارة'], ['shatr', 'شطر']] as const).map(([key, name]) => (
+              <TouchableOpacity
+                key={key}
+                onPress={() => setBuildingType(key)}
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 10, borderWidth: 1.5, borderColor: buildingType === key ? theme.primary : theme.border, backgroundColor: buildingType === key ? theme.primaryLight : 'transparent' }}
+              >
+                <Text style={{ color: buildingType === key ? theme.primary : theme.textSecondary, fontFamily: 'Cairo-SemiBold' }}>{name}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
           <View style={styles.dualRow}>
             <View style={styles.dualField}>
-              <TextField label="العمارة" value={building} onChangeText={setBuilding} theme={theme} placeholder="مث: 05" optional />
+              <TextField label={buildingType === 'shatr' ? 'شطر' : 'العمارة'} value={building} onChangeText={setBuilding} theme={theme} placeholder="مث: 05" optional />
             </View>
             <View style={styles.dualField}>
               <TextField label="رقم الباب" value={doorNumber} onChangeText={setDoorNumber} theme={theme} placeholder="مث: 12" optional />
             </View>
           </View>
 
-          <ComboInput label="الوجهة المشتركة" value={sharedDestination} onChangeText={handleSharedDestChange} suggestions={settings.destinationOptions} theme={theme} placeholder="اختر أو اكتب الوجهة" optional />
+          <ComboInput label="الوجهة" value={sharedDestination} onChangeText={handleSharedDestChange} suggestions={settings.destinationOptions} theme={theme} placeholder="اختر أو اكتب الوجهة" optional />
           <TextField label="ملاحظات عامة" value={generalNotes} onChangeText={setGeneralNotes} theme={theme} placeholder="ملاحظات..." multiline numberOfLines={3} optional />
         </Card>
 
@@ -218,7 +230,7 @@ function VictimEditSheet({ victim, theme, settings, sharedDestination, onUpdate,
               <View style={[styles.checkbox, { borderColor: useShared ? theme.primary : theme.border, backgroundColor: useShared ? theme.primary : 'transparent' }]}>
                 {useShared && <Text style={{ color: '#FFF', fontSize: 12 }}>✓</Text>}
               </View>
-              <Text style={[styles.toggleText, { color: theme.text, fontFamily: 'Cairo-Regular' }]}>استخدام الوجهة المشتركة{sharedDestination ? ` (${sharedDestination})` : ''}</Text>
+              <Text style={[styles.toggleText, { color: theme.text, fontFamily: 'Cairo-Regular' }]}>استخدام الوجهة{sharedDestination ? ` (${sharedDestination})` : ''}</Text>
             </TouchableOpacity>
             {!useShared && (
               <ComboInput value={destination} onChangeText={setDestination} suggestions={settings.destinationOptions} theme={theme} placeholder="اختر أو اكتب وجهة خاصة" optional />

@@ -14,13 +14,18 @@ const defaultSettings: AppSettings = {
   locationOptions: ['حي 11 ديسمبر', 'حي 20 أوت', 'حي 5 جويلية', 'وسط المدينة', 'المدخل الشرقي', 'المدخل الغربي'],
 };
 
+/** The archive was removed: archived records now count as sent. */
+export function withoutArchive(list: Intervention[]): Intervention[] {
+  return list.map((x) => ((x.status as string) === 'archived' ? { ...x, status: 'sent' as const } : x));
+}
+
 /** Throws when stored data cannot be read, so that it is never saved over. */
 export async function loadInterventions(): Promise<Intervention[]> {
   const data = await AsyncStorage.getItem(INTERVENTIONS_KEY);
   if (!data) return [];
   const list = JSON.parse(data);
   if (!Array.isArray(list)) throw new Error('Stored interventions are not a list');
-  return list as Intervention[];
+  return withoutArchive(list as Intervention[]);
 }
 
 export async function saveInterventions(interventions: Intervention[]): Promise<void> {
@@ -69,6 +74,7 @@ export function validateBackup(jsonString: string): BackupData | null {
     if (!data || typeof data !== 'object') return null;
     if (!Array.isArray(data.interventions)) return null;
     if (data.interventions.some((x) => !x || !x.id || !Array.isArray(x.victims))) return null;
+    data.interventions = withoutArchive(data.interventions);
     if (!data.settings || typeof data.settings !== 'object') return null;
     return data;
   } catch {
